@@ -1,0 +1,52 @@
+ibkr:
+  host: 127.0.0.1
+  port: 7497
+  client_id: 11
+market:
+  symbol: USDJPY
+  ingest_bar_size: 1 hour
+  duration: 365 D
+  what_to_show: MIDPOINT
+  use_rth: false
+output:
+  raw_dir: data/raw/usdjpy
+  filename_hourly: USDJPY_1h.parquet
+  filename_h4: USDJPY_4h.parquet
+resample:
+  rule: 4H
+  label: right
+  closed: right
+features:
+  file: data/features/usdjpy/USDJPY_4h_features.parquet
+  label_col: y_dir
+  drop_cols:
+  - timestamp
+  - fwd_ret_1
+split:
+  train_ratio: 0.7
+  val_ratio: 0.15
+  test_ratio: 0.15
+model:
+  type: xgb
+  params:
+    max_depth: 4
+    n_estimators: 400
+    learning_rate: 0.05
+    subsample: 0.9
+    colsample_bytree: 0.9
+    reg_lambda: 1.0
+    random_state: 42
+calibration:
+  method: isotonic
+artifacts:
+  model_dir: artifacts/models
+backtest:
+  model_path: artifacts/models/xgb_cal_isotonic_20260217_113700.joblib
+  mode: test
+  spread_bps: 1.0
+  slippage_bps: 0.5
+  bars_per_year: 1512
+policy:
+  long_threshold: 0.5
+  short_threshold: 0.4
+  edge: 0.10
